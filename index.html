@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>INSIGNIA – Registro con ubicación</title>
+    <style>
+      body {
+        font-family: 'Segoe UI', Arial, sans-serif;
+        background: #f4f6fa;
+        color: #2f3640;
+        text-align: center;
+        padding: 40px 20px;
+      }
+      h2 {
+        color: #273c75;
+      }
+      .loader {
+        margin: 30px auto;
+        border: 6px solid #dcdde1;
+        border-top: 6px solid #273c75;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      p {
+        max-width: 300px;
+        margin: auto;
+      }
+      button {
+        background: #273c75;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 12px 20px;
+        margin-top: 20px;
+        font-size: 16px;
+      }
+      button:active {
+        background: #192a56;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>🌍 Detectando tu ubicación</h2>
+    <div class="loader"></div>
+    <p id="status">Por favor, permite el acceso a tu ubicación para continuar.</p>
+    <button id="retryBtn" style="display:none;">Intentar de nuevo</button>
+
+    <script>
+      // URL del formulario con el campo "Localización"
+      const formURL =
+        "https://docs.google.com/forms/d/e/1FAIpQLSdy8R5eKvUKI43tx87cVzFP3q4cyfGNvbZKihnrFsY9nPVdHA/viewform?usp=pp_url&entry.554704150=";
+
+      const status = document.getElementById("status");
+      const retryBtn = document.getElementById("retryBtn");
+
+      function getLocation() {
+        retryBtn.style.display = "none";
+        status.innerText = "🔍 Solicitando acceso a tu ubicación...";
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            showPosition,
+            showError,
+            { enableHighAccuracy: true, timeout: 15000 }
+          );
+        } else {
+          status.innerText = "Tu navegador no soporta geolocalización.";
+        }
+      }
+
+      function showPosition(position) {
+        const lat = position.coords.latitude.toFixed(6);
+        const lon = position.coords.longitude.toFixed(6);
+        status.innerText = "✅ ¡Ubicación detectada! Abriendo el formulario...";
+        // Redirigir usando _blank para mayor compatibilidad móvil
+        setTimeout(() => {
+          window.open(formURL + lat + "," + lon, "_blank");
+        }, 1200);
+      }
+
+      function showError(error) {
+        retryBtn.style.display = "inline-block";
+        switch (error.code) {
+          case error.PERMISSION_DENIED:
+            status.innerText =
+              "❌ Acceso denegado. Permite la ubicación y vuelve a intentar.";
+            break;
+          case error.POSITION_UNAVAILABLE:
+            status.innerText = "⚠️ No se pudo obtener la ubicación.";
+            break;
+          case error.TIMEOUT:
+            status.innerText = "⏳ Tiempo de espera agotado.";
+            break;
+          default:
+            status.innerText = "❗ Error al obtener la ubicación.";
+        }
+      }
+
+      retryBtn.onclick = getLocation;
+      getLocation();
+    </script>
+  </body>
+</html>
